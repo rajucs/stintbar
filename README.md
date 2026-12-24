@@ -17,8 +17,8 @@ keeps going. A time tracker you have to open does not help. Stintbar keeps the n
 see it without looking for it.
 
 <p align="center">
-  <img src="docs/popover.png" width="320" alt="Countdown, timer, today's blocks and the last 7 days">
-  <img src="docs/settings.png" width="320" alt="Settings">
+  <img src="docs/popover.png" width="300" alt="Today: countdown, timer, timeline and projects">
+  <img src="docs/stats.png" width="300" alt="Stats: month calendar, totals and projects">
 </p>
 
 ## What you get
@@ -29,14 +29,19 @@ see it without looking for it.
 - **Reminders** before and after the limit, so overtime does not happen by accident.
 - **Add time** for calls, phone testing and other work away from the Mac.
 - **Optional Claude Code tracking**: your coding sessions count without pressing Start.
-- **Today and this week**: a list of today's blocks and a chart of the last 7 days.
+- **A day timeline**: one bar, a colour per project.
+- **Project budgets**: give a project its own daily minutes and, if you like, put its countdown in the menu bar.
+- **This month at a glance**: calendar heatmap, total, average, days over the limit and time per project.
+- **Your choice of reminder sounds**.
 - **Private by design**: no account, no network, no analytics.
 
 ## Install
 
 1. Download `Stintbar-<version>.zip` from [Releases](https://github.com/rajucs/stintbar/releases).
 2. Unzip it and drag **Stintbar.app** into your **Applications** folder.
-3. Open it.
+3. Open it. Later you can also open it with Spotlight: press **⌘ Space** and type **Stintbar**.
+
+To update, quit Stintbar, then replace the app in Applications with the new one. Your data is kept.
 
 ### The first time macOS will block it
 
@@ -67,9 +72,14 @@ Stintbar has no Dock icon or window. **Look for `⏱ 4:00` at the right of the m
 | Take a break | **Pause**, then **Start** to continue. |
 | Switch to another task | **Stop**, type the new label, **Start**. (Editing the label while running renames the current block.) |
 | Add work done away from the Mac | **+15**, **+30**, or type minutes and press **Add**. |
+| Set a budget for a project | Under **Projects today**, open **⋯** and pick the minutes. **Show in the menu bar** pins it. |
+| See this month | Open the **Stats** tab. |
 | Correct a mistake | Type a negative number, such as `-30`, and press **Add**. It reduces the time you added by hand. |
 
 One timer runs at a time.
+
+**Projects:** for the timer, the project is the part of the label before a colon (`Client A: homepage` belongs to
+`Client A`). For Claude Code, it is the name of the project's folder. The same name joins the two.
 
 ## Settings
 
@@ -78,6 +88,7 @@ One timer runs at a time.
 | Daily limit | Your budget for one day, in steps of 15 minutes. |
 | Remind at | Minutes at which to notify you, such as `60, 120, 180`. Empty means automatic: 1h, 2h, 3h, 30 minutes before the limit, and the limit. |
 | After the limit, every | Repeat the reminder while you are over (or never). |
+| Reminder sound, Time is up sound | Default, none, or a macOS system sound. Default follows Focus modes; a named sound plays even during Do Not Disturb. |
 | New day starts at | For night owls: work before this hour belongs to the day before. |
 | Theme | System, light or dark. |
 | Launch at login | Start Stintbar with your Mac. Move the app to Applications first. |
@@ -91,12 +102,13 @@ One timer runs at a time.
 - **Claude Code:** messages closer together than 30 minutes form one block. Longer pauses are not counted, and a
   block that is still active counts up to now. These blocks are listed as **Auto**.
 - **Both at once:** overlapping time is counted only once.
-- The week chart can only include Claude Code sessions whose logs are still on disk. Claude Code deletes old ones.
+- Work on two projects at once counts in each project, but only once in the day's total.
+- Claude Code deletes old logs. Stintbar keeps each day's totals (not the logs) on your Mac.
 
 ## Privacy
 
 - No account, no network connections, no analytics.
-- Your data stays in `~/Library/Application Support/Stintbar/` (`data.json` and `settings.json`).
+- Your data stays in `~/Library/Application Support/Stintbar/` (`data.json`, `settings.json` and `history.json`).
 - Claude Code tracking is off until you turn it on. It takes **only the timestamps** from the session logs; the
   conversation text is never kept, shown or sent anywhere.
   The code that does this is one short file:

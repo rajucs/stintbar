@@ -84,16 +84,16 @@ final class TrackingTests: XCTestCase {
         let since = at(0)
 
         let before = await logs.events(since: since, projectFilter: "")
-        XCTAssertEqual(before.count, 2)  // the half-written line waits
+        XCTAssertEqual(before["-work-ClientA"]?.count, 2)  // the half-written line waits
 
         let handle = try FileHandle(forWritingTo: file)
         try handle.seekToEnd()
         try handle.write(contentsOf: Data("0:00Z\"}\n".utf8))
         try handle.close()
         let after = await logs.events(since: since, projectFilter: "ClientA")
-        XCTAssertEqual(after.count, 3)
+        XCTAssertEqual(after["-work-ClientA"]?.count, 3)
 
         let other = await logs.events(since: since, projectFilter: "ClientB")
-        XCTAssertEqual(other, [])
+        XCTAssertEqual(other, [:])
     }
 }

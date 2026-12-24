@@ -23,8 +23,9 @@ final class AppModel: ObservableObject {
             apply(changedFrom: oldValue)
         }
     }
-    /// Timestamps from the Claude Code logs of the last 7 days (empty when tracking is off).
-    @Published private(set) var logEvents: [Date] = []
+    /// Timestamps from the Claude Code logs of the last weeks (empty when tracking is off).
+    @Published private(set) var logSnapshot = LogSnapshot()
+    @Published private(set) var history: History
     @Published private(set) var loginError: String?
 
     var config: ReminderConfig { settings.reminderConfig }
@@ -35,6 +36,9 @@ final class AppModel: ObservableObject {
     private var lastSave = Date.distantPast
     private let logs = ClaudeCodeLogs()
     private var lastScan = Date.distantPast
+    private var lastHistory = Date.distantPast
+    /// Claude Code keeps about a month of logs; reading that far fills the month view at the first start.
+    private let scanDays = 35
     private var scanning = false
     /// Reminders wait for the first scan, so they are not based on half the day.
     private var logsReady = false
@@ -47,6 +51,7 @@ final class AppModel: ObservableObject {
         store = TimebookStore(directory: directory)
         book = store.load()
         settings = store.loadSettings()
+        history = store.loadHistory()
         switch book.state {
         case let .running(_, _, saved), let .paused(saved): label = saved
         case .stopped: break
@@ -63,14 +68,27 @@ final class AppModel: ObservableObject {
 
     // MARK: What the views show
 
-    var used: Double { book.usedMinutes(on: now, now: now, clock: clock, logEvents: logEvents) }
+    var used: Double { book.usedMinutes(on: now, now: now, clock: clock, logEvents: logSnapshot.all) }
     var countdown: Countdown { Countdown(usedMinutes: used, limitMinutes: config.limitMinutes) }
-    /// Timer and log blocks of today, oldest first.
-    var todaysBlocks: [Session] {
-        let auto = Timebook.logBlocks(logEvents, on: now, now: now, clock: clock)
-            .filter { $0.duration >= 60 }  // a lone message is not worth a row
-            .map { Session(start: $0.start, end: $0.end, label: "Auto") }
-        return (book.blocks(on: now, now: now, clock: clock) + auto).sorted { $0.start < $1.start }
+
+    var todaysBlocks: [Block] {
+        book.allBlocks(on: now, now: now, clock: clock, logs: logSnapshot)
+            .filter { $0.minutes >= 1 }  // a lone message is not worth a row
+    }
+
+    var todaysRecord: DayRecord { book.record(on: now, now: now, clock: clock, logs: logSnapshot) }
+
+    /// Minutes of one project today, whatever the capitals.
+    func minutes(of project: String, in record: DayRecord) -> Double {
+        record.projects.first { $0.key.caseInsensitiveCompare(project) == .orderedSame }?.value ?? 0
+    }
+
+    /// What the menu bar counts down: the pinned project if it has a budget, else the whole day.
+    var menuBar: (countdown: Countdown, name: String) {
+        let pinned = settings.pinnedProject
+        guard let budget = settings.projectBudgets[pinned] else { return (countdown, "") }
+        let used = minutes(of: pinned, in: todaysRecord)
+        return (Countdown(usedMinutes: used, limitMinutes: budget), String(pinned.prefix(10)))
     }
 
     var dot: Dot {
@@ -82,8 +100,14 @@ final class AppModel: ObservableObject {
     var week: [(day: Date, hours: Double)] {
         (0..<7).reversed().map { back in
             let day = clock.calendar.date(byAdding: .day, value: -back, to: now)!
-            return (day, book.usedMinutes(on: day, now: now, clock: clock, logEvents: logEvents) / 60)
+            let minutes = back == 0 ? used : history.days[clock.key(for: day)]?.total ?? 0
+            return (day, minutes / 60)
         }
+    }
+
+    func setBudget(_ minutes: Int?, for project: String) {
+        settings.projectBudgets[project] = minutes
+        if minutes == nil && settings.pinnedProject == project { settings.pinnedProject = "" }
     }
 
     // MARK: Actions
@@ -103,6 +127,7 @@ final class AppModel: ObservableObject {
         action(&book)
         remind()
         save()
+        updateHistory()
     }
 
     private func tick() {
@@ -112,11 +137,17 @@ final class AppModel: ObservableObject {
         var next = book
         let paused = next.checkActivity(now: now, idleSeconds: idle)
         if next != book { book = next }
-        if paused { notifier.send(title: "Stintbar paused", body: "No activity for 30 minutes.") }
+        if paused {
+            notifier.send(title: "Stintbar paused", body: "No activity for 30 minutes.", sound: settings.reminderSound)
+        }
         let reminded = remind()
         // While running, the last activity is written every 30 s, so a crash or quit loses little.
         if now.timeIntervalSince(lastScan) >= 30 { scan() }
         if notifier.denied { notifier.refresh() }
+        if now.timeIntervalSince(lastHistory) >= 30 {
+            updateHistory()
+            alertProjects()
+        }
         if paused || reminded || (book.isRunning && now.timeIntervalSince(lastSave) >= 30) { save() }
     }
 
@@ -124,13 +155,44 @@ final class AppModel: ObservableObject {
     private func remind() -> Bool {
         guard logsReady else { return false }
         var next = book
-        let due = next.takeReminder(now: now, config: config, clock: clock, logEvents: logEvents)
+        let due = next.takeReminder(now: now, config: config, clock: clock, logEvents: logSnapshot.all)
         if next != book { book = next }
         guard due != nil else { return false }
+        let over = used >= Double(config.limitMinutes)
         notifier.send(
-            title: used >= Double(config.limitMinutes) ? "Stintbar: time is up" : "Stintbar",
-            body: TimeText.summary(usedMinutes: used, limitMinutes: config.limitMinutes))
+            title: over ? "Stintbar: time is up" : "Stintbar",
+            body: TimeText.summary(usedMinutes: used, limitMinutes: config.limitMinutes),
+            sound: over ? settings.limitSound : settings.reminderSound)
         return true
+    }
+
+    private func alertProjects() {
+        guard logsReady, !settings.projectBudgets.isEmpty else { return }
+        let record = todaysRecord
+        let over = settings.projectBudgets.filter { minutes(of: $0.key, in: record) >= Double($0.value) }
+        for project in book.takeProjectAlerts(over.keys.sorted(), now: now, clock: clock) {
+            notifier.send(
+                title: "Stintbar: \(project) budget used",
+                body: TimeText.summary(
+                    usedMinutes: minutes(of: project, in: record),
+                    limitMinutes: settings.projectBudgets[project] ?? 0),
+                sound: settings.limitSound)
+            save()
+        }
+    }
+
+    private func updateHistory() {
+        guard logsReady else { return }
+        lastHistory = now
+        var next = history
+        for back in 0..<scanDays {
+            let day = clock.calendar.date(byAdding: .day, value: -back, to: now)!
+            next.set(book.record(on: day, now: now, clock: clock, logs: logSnapshot),
+                     for: clock.key(for: day), recent: back < 7)
+        }
+        guard next != history else { return }
+        history = next
+        do { try store.save(history) } catch { saveError = "Could not save: \(error.localizedDescription)" }
     }
 
     // MARK: Claude Code logs
@@ -141,19 +203,21 @@ final class AppModel: ObservableObject {
         lastScan = Date()
         let asked = settings
         let clock = clock
-        let firstDay = clock.calendar.date(byAdding: .day, value: -6, to: now)!
+        let firstDay = clock.calendar.date(byAdding: .day, value: 1 - scanDays, to: now)!
         let since = clock.interval(containing: firstDay).start
         Task {
-            let events = await logs.events(since: since, projectFilter: asked.projectFilter)
-            let thin = Timebook.thinned(events, clock: clock)
+            let folders = await logs.events(since: since, projectFilter: asked.projectFilter)
+            let snapshot = await Task.detached { LogSnapshot(folders: folders, clock: clock) }.value
             scanning = false
             // The settings may have changed while reading: then read again.
             guard settings.trackClaudeCode, settings.projectFilter == asked.projectFilter,
                   settings.dayStartHour == asked.dayStartHour
             else { return scan() }
-            logEvents = thin
+            logSnapshot = snapshot
             logsReady = true
             if remind() { save() }
+            updateHistory()
+            alertProjects()
         }
     }
 
@@ -164,7 +228,7 @@ final class AppModel: ObservableObject {
         if settings.theme != old.theme { applyTheme() }
         if settings.trackClaudeCode != old.trackClaudeCode || settings.projectFilter != old.projectFilter
             || settings.dayStartHour != old.dayStartHour {
-            logEvents = []
+            logSnapshot = LogSnapshot()
             logsReady = !settings.trackClaudeCode
             scan()
         }

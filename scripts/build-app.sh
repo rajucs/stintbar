@@ -5,7 +5,7 @@
 # Environment: ARCHS="arm64 x86_64" for a universal build, SIGN_ID="Developer ID Application: …" to sign for release.
 set -eu
 cd "$(dirname "$0")/.."
-version=0.1.0
+version=0.2.0
 
 flags=""
 for arch in ${ARCHS:-}; do flags="$flags --arch $arch"; done
@@ -27,7 +27,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleVersion</key><string>2</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
 </dict>
@@ -42,6 +42,8 @@ echo "Built $app"
 
 if [ "${1:-}" = install ]; then
     pkill -x Stintbar || true
+    # Wait until it is gone, or `open` right after this fails with error -600.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Stintbar >/dev/null || break; sleep 0.5; done
     rm -rf /Applications/Stintbar.app
     cp -R "$app" /Applications/Stintbar.app
     echo "Installed /Applications/Stintbar.app"

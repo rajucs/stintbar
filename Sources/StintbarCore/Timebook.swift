@@ -27,6 +27,9 @@ public struct Timebook: Codable, Equatable, Sendable {
     public private(set) var addedMinutes: [String: Double] = [:]
     private var reminderDay = ""
     private var sentReminders: [Int] = []
+    // Optional, so that files written by 0.1.0 still load.
+    private var alertDay: String?
+    private var alertedProjects: [String]?
 
     public init() {}
 
@@ -158,6 +161,18 @@ public struct Timebook: Codable, Equatable, Sendable {
     }
 
     // MARK: Reminders
+
+    /// Projects that just used up their budget, once a day each. Marks them as told.
+    public mutating func takeProjectAlerts(_ overBudget: [String], now: Date, clock: DayClock) -> [String] {
+        let today = clock.key(for: now)
+        var told = alertDay == today ? alertedProjects ?? [] : []
+        let new = overBudget.filter { !told.contains($0) }
+        guard !new.isEmpty else { return [] }
+        told += new
+        alertDay = today
+        alertedProjects = told
+        return new
+    }
 
     /// The reminder to show now (threshold in minutes), if any. Marks it as sent.
     public mutating func takeReminder(

@@ -21,11 +21,11 @@ public actor ClaudeCodeLogs {
         return base.appendingPathComponent("projects")
     }
 
-    /// Timestamps at or after `since`, from project folders whose name contains `projectFilter`.
-    public func events(since: Date, projectFilter: String) -> [Date] {
+    /// Timestamps at or after `since` by project folder name, from folders whose name contains `projectFilter`.
+    public func events(since: Date, projectFilter: String) -> [String: [Date]] {
         let manager = FileManager.default
         let folders = (try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-        var result: [Date] = []
+        var result: [String: [Date]] = [:]
         var seen: [String: FileCache] = [:]
         for folder in folders where projectFilter.isEmpty || folder.lastPathComponent.contains(projectFilter) {
             guard let files = manager.enumerator(
@@ -41,7 +41,7 @@ public actor ClaudeCodeLogs {
                 if UInt64(size) > entry.offset { Self.readNewLines(of: file, into: &entry, since: since) }
                 entry.events.removeAll { $0 < since }
                 seen[file.path] = entry
-                result += entry.events
+                if !entry.events.isEmpty { result[folder.lastPathComponent, default: []] += entry.events }
             }
         }
         cache = seen

@@ -11,6 +11,26 @@ public struct TimebookStore: Sendable {
         settingsFile = directory.appendingPathComponent("settings.json")
     }
 
+    public var historyFile: URL { file.deletingLastPathComponent().appendingPathComponent("history.json") }
+
+    /// Like `load()`, an unreadable history is set aside, never overwritten.
+    public func loadHistory() -> History {
+        guard let data = try? Data(contentsOf: historyFile) else { return History() }
+        if let history = try? JSONDecoder().decode(History.self, from: data) { return history }
+        setAside(historyFile, as: "history")
+        return History()
+    }
+
+    public func save(_ history: History) throws {
+        try write(JSONEncoder().encode(history), to: historyFile)
+    }
+
+    private func setAside(_ url: URL, as name: String) {
+        let aside = url.deletingLastPathComponent()
+            .appendingPathComponent("\(name).broken-\(Int(Date().timeIntervalSince1970)).json")
+        try? FileManager.default.moveItem(at: url, to: aside)
+    }
+
     public func loadSettings() -> Settings {
         guard let data = try? Data(contentsOf: settingsFile) else { return Settings() }
         return (try? JSONDecoder().decode(Settings.self, from: data)) ?? Settings()
@@ -24,9 +44,7 @@ public struct TimebookStore: Sendable {
     public func load() -> Timebook {
         guard let data = try? Data(contentsOf: file) else { return Timebook() }
         if let book = try? JSONDecoder().decode(Timebook.self, from: data) { return book }
-        let aside = file.deletingLastPathComponent()
-            .appendingPathComponent("data.broken-\(Int(Date().timeIntervalSince1970)).json")
-        try? FileManager.default.moveItem(at: file, to: aside)
+        setAside(file, as: "data")
         return Timebook()
     }
 

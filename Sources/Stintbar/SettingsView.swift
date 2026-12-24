@@ -17,8 +17,6 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Settings").font(.headline)
-
             Stepper(value: $model.settings.limitMinutes, in: 15...1440, step: 15) {
                 Text("Daily limit: \(TimeText.duration(minutes: Double(model.settings.limitMinutes)))")
             }
@@ -30,6 +28,8 @@ struct SettingsView: View {
                 Text("Never").tag(0)
                 ForEach([15, 30, 60], id: \.self) { Text("\($0) min").tag($0) }
             }
+            soundPicker("Reminder sound", $model.settings.reminderSound)
+            soundPicker("Time is up sound", $model.settings.limitSound)
             Picker("New day starts at", selection: $model.settings.dayStartHour) {
                 ForEach(0..<7, id: \.self) { Text(String(format: "%02d:00", $0)).tag($0) }
             }
@@ -65,6 +65,17 @@ struct SettingsView: View {
             }
         }
         .onDisappear(perform: commit)
+    }
+
+    /// Choosing a system sound plays it once.
+    private func soundPicker(_ title: String, _ selection: Binding<String>) -> some View {
+        Picker(title, selection: selection) {
+            Text(Settings.defaultSound).tag(Settings.defaultSound)
+            Text(Settings.noSound).tag(Settings.noSound)
+            Divider()
+            ForEach(Notifier.systemSounds, id: \.self) { Text($0).tag($0) }
+        }
+        .onChange(of: selection.wrappedValue) { model.notifier.play($0) }
     }
 
     private var automaticReminders: String {

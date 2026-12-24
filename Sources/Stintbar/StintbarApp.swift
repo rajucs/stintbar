@@ -8,7 +8,8 @@ struct StintbarApp: App {
         MenuBarExtra {
             PopoverView(model: model)
         } label: {
-            Image(nsImage: MenuBarImage.make(countdown: model.countdown, dot: model.dot))
+            let shown = model.menuBar
+            Image(nsImage: MenuBarImage.make(countdown: shown.countdown, dot: model.dot, name: shown.name))
         }
         .menuBarExtraStyle(.window)
     }

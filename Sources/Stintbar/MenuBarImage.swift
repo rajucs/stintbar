@@ -12,9 +12,9 @@ enum MenuBarImage {
     }
 
     @MainActor
-    static func make(countdown: Countdown, dot: AppModel.Dot) -> NSImage {
+    static func make(countdown: Countdown, dot: AppModel.Dot, name: String = "") -> NSImage {
         let color = color(countdown.level)
-        let text = NSAttributedString(string: "⏱ \(countdown.text)", attributes: [
+        let text = NSAttributedString(string: name.isEmpty ? "⏱ \(countdown.text)" : "⏱ \(name) \(countdown.text)", attributes: [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium),
             .foregroundColor: color,
         ])

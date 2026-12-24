@@ -9,6 +9,18 @@ public struct Settings: Codable, Equatable, Sendable {
     public var overtimeEveryMinutes = 30
     public var dayStartHour = 0
     public var theme = Theme.system
+    /// `defaultSound`, `noSound` or the name of a macOS system sound.
+    public var reminderSound = Settings.defaultSound
+    /// Used instead once the limit is reached.
+    public var limitSound = Settings.defaultSound
+
+    /// Daily budget in minutes by project name.
+    public var projectBudgets: [String: Int] = [:]
+    /// The project whose countdown the menu bar shows (empty = the whole day).
+    public var pinnedProject = ""
+
+    public static let defaultSound = "Default"
+    public static let noSound = "None"
     /// Off until the user turns it on.
     public var trackClaudeCode = false
     /// Only project folders whose name contains this (empty = all).
@@ -27,6 +39,10 @@ public struct Settings: Codable, Equatable, Sendable {
         try read(.overtimeEveryMinutes, &overtimeEveryMinutes)
         try read(.dayStartHour, &dayStartHour)
         try read(.theme, &theme)
+        try read(.reminderSound, &reminderSound)
+        try read(.limitSound, &limitSound)
+        try read(.projectBudgets, &projectBudgets)
+        try read(.pinnedProject, &pinnedProject)
         try read(.trackClaudeCode, &trackClaudeCode)
         try read(.projectFilter, &projectFilter)
     }
