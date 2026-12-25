@@ -1,5 +1,5 @@
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 final class CountdownTests: XCTestCase {
     private func countdown(_ used: Double) -> Countdown {
@@ -14,6 +14,12 @@ final class CountdownTests: XCTestCase {
     func testAmberInTheLast30Minutes() {
         XCTAssertEqual(countdown(209).level, .normal)
         XCTAssertEqual(countdown(210).level, .warning)
+    }
+
+    func testCandleBurnsDownWithTheBudget() {
+        XCTAssertEqual(countdown(0).fractionLeft, 1)
+        XCTAssertEqual(countdown(60).fractionLeft, 0.75)
+        XCTAssertEqual(countdown(300).fractionLeft, 0)
     }
 
     func testRedAtAndPastTheLimit() {

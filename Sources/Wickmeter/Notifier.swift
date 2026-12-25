@@ -1,6 +1,6 @@
 import AppKit
 import UserNotifications
-import StintbarCore
+import WickmeterCore
 
 /// Local notifications. Needs a real .app bundle (see scripts/build-app.sh).
 @MainActor
@@ -27,7 +27,7 @@ final class Notifier: NSObject, ObservableObject, UNUserNotificationCenterDelega
         }
     }
 
-    /// Opens System Settings at Stintbar's notification page.
+    /// Opens System Settings at Wickmeter's notification page.
     func openSettings() {
         let id = Bundle.main.bundleIdentifier ?? ""
         let pane = "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)"

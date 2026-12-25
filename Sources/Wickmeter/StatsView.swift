@@ -1,6 +1,6 @@
 import Charts
 import SwiftUI
-import StintbarCore
+import WickmeterCore
 
 struct StatsView: View {
     @ObservedObject var model: AppModel

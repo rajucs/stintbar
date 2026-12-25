@@ -1,5 +1,5 @@
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 /// Same cases as `Reminders` in test_timebox.py.
 final class RemindersTests: XCTestCase {

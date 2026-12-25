@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "Stintbar",
+    name: "Wickmeter",
     platforms: [.macOS(.v13)],
     products: [
-        .library(name: "StintbarCore", targets: ["StintbarCore"]),
-        .executable(name: "Stintbar", targets: ["Stintbar"]),
+        .library(name: "WickmeterCore", targets: ["WickmeterCore"]),
+        .executable(name: "Wickmeter", targets: ["Wickmeter"]),
     ],
     targets: [
-        .target(name: "StintbarCore"),
-        .executableTarget(name: "Stintbar", dependencies: ["StintbarCore"]),
-        .testTarget(name: "StintbarCoreTests", dependencies: ["StintbarCore"]),
+        .target(name: "WickmeterCore"),
+        .executableTarget(name: "Wickmeter", dependencies: ["WickmeterCore"]),
+        .testTarget(name: "WickmeterCoreTests", dependencies: ["WickmeterCore"]),
     ]
 )

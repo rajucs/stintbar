@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 import CoreGraphics
-import StintbarCore
+import WickmeterCore
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -44,10 +44,10 @@ final class AppModel: ObservableObject {
     private var logsReady = false
 
     init() {
-        // STINTBAR_DATA_DIR keeps a trial run away from the real data.
-        let directory = ProcessInfo.processInfo.environment["STINTBAR_DATA_DIR"].map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("Stintbar")
+        // WICKMETER_DATA_DIR keeps a trial run away from the real data.
+        let directory = ProcessInfo.processInfo.environment["WICKMETER_DATA_DIR"].map { URL(fileURLWithPath: $0) }
+            ?? TimebookStore.dataDirectory(
+                in: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0])
         store = TimebookStore(directory: directory)
         book = store.load()
         settings = store.loadSettings()
@@ -138,7 +138,7 @@ final class AppModel: ObservableObject {
         let paused = next.checkActivity(now: now, idleSeconds: idle)
         if next != book { book = next }
         if paused {
-            notifier.send(title: "Stintbar paused", body: "No activity for 30 minutes.", sound: settings.reminderSound)
+            notifier.send(title: "Wickmeter paused", body: "No activity for 30 minutes.", sound: settings.reminderSound)
         }
         let reminded = remind()
         // While running, the last activity is written every 30 s, so a crash or quit loses little.
@@ -160,7 +160,7 @@ final class AppModel: ObservableObject {
         guard due != nil else { return false }
         let over = used >= Double(config.limitMinutes)
         notifier.send(
-            title: over ? "Stintbar: time is up" : "Stintbar",
+            title: over ? "Wickmeter: time is up" : "Wickmeter",
             body: TimeText.summary(usedMinutes: used, limitMinutes: config.limitMinutes),
             sound: over ? settings.limitSound : settings.reminderSound)
         return true
@@ -172,7 +172,7 @@ final class AppModel: ObservableObject {
         let over = settings.projectBudgets.filter { minutes(of: $0.key, in: record) >= Double($0.value) }
         for project in book.takeProjectAlerts(over.keys.sorted(), now: now, clock: clock) {
             notifier.send(
-                title: "Stintbar: \(project) budget used",
+                title: "Wickmeter: \(project) budget used",
                 body: TimeText.summary(
                     usedMinutes: minutes(of: project, in: record),
                     limitMinutes: settings.projectBudgets[project] ?? 0),
@@ -248,7 +248,7 @@ final class AppModel: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             loginError = SMAppService.mainApp.status == .requiresApproval
-                ? "Allow Stintbar in System Settings › General › Login Items." : nil
+                ? "Allow Wickmeter in System Settings › General › Login Items." : nil
         } catch {
             loginError = error.localizedDescription
         }

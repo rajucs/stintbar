@@ -1,5 +1,5 @@
 import SwiftUI
-import StintbarCore
+import WickmeterCore
 
 struct TodayView: View {
     @ObservedObject var model: AppModel

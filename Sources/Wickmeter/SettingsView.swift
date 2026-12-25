@@ -1,5 +1,5 @@
 import SwiftUI
-import StintbarCore
+import WickmeterCore
 
 /// Shown inside the popover in place of the main screen.
 struct SettingsView: View {

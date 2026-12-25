@@ -1,13 +1,13 @@
 #!/bin/sh
-# Makes build/Stintbar-<version>.zip (universal). It publishes nothing.
+# Makes build/Wickmeter-<version>.zip (universal). It publishes nothing.
 # With SIGN_ID and NOTARY_PROFILE set, the app is signed and notarized
 # (create the profile once: xcrun notarytool store-credentials <name>).
 set -eu
 cd "$(dirname "$0")/.."
 ARCHS="arm64 x86_64" sh scripts/build-app.sh
-app=build/Stintbar.app
+app=build/Wickmeter.app
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
-zip="build/Stintbar-$version.zip"
+zip="build/Wickmeter-$version.zip"
 pack() { rm -f "$zip"; ditto -c -k --norsrc --noextattr --keepParent "$app" "$zip"; }
 pack
 if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then

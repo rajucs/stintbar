@@ -54,7 +54,7 @@ extension Timebook {
     public func record(on date: Date, now: Date, clock: DayClock, logs: LogSnapshot) -> DayRecord {
         var byName: [String: (name: String, intervals: [DateInterval])] = [:]
         for block in allBlocks(on: date, now: now, clock: clock, logs: logs) {
-            // "stintbar: fix" typed by hand and the "Stintbar" folder are one project.
+            // "wickmeter: fix" typed by hand and the "Wickmeter" folder are one project.
             let key = block.project.lowercased()
             var entry = byName[key] ?? (block.project, [])
             if block.automatic { entry.name = block.project }

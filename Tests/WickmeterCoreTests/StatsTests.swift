@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 final class StatsTests: XCTestCase {
     private var clock: DayClock {

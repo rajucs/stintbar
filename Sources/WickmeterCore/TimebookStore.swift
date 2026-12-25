@@ -40,6 +40,18 @@ public struct TimebookStore: Sendable {
         try write(JSONEncoder().encode(settings), to: settingsFile)
     }
 
+    /// The app's data folder. The first start under the new name copies the data of "Stintbar" (0.1 and 0.2);
+    /// the old folder is left as it was.
+    public static func dataDirectory(in support: URL) -> URL {
+        let current = support.appendingPathComponent("Wickmeter")
+        let old = support.appendingPathComponent("Stintbar")
+        let files = FileManager.default
+        if !files.fileExists(atPath: current.path), files.fileExists(atPath: old.path) {
+            do { try files.copyItem(at: old, to: current) } catch { return old }
+        }
+        return current
+    }
+
     /// An unreadable file is set aside (never overwritten) and an empty book is returned.
     public func load() -> Timebook {
         guard let data = try? Data(contentsOf: file) else { return Timebook() }

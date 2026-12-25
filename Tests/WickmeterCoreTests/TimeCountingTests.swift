@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 /// Same cases as `CountedMinutes` in test_timebox.py.
 final class TimeCountingTests: XCTestCase {

@@ -1,8 +1,26 @@
 import Foundation
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 final class TimebookTests: XCTestCase {
+    func testDataOfTheOldNameIsCopiedOnce() throws {
+        let files = FileManager.default
+        let support = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? files.removeItem(at: support) }
+        let old = support.appendingPathComponent("Stintbar")
+        try files.createDirectory(at: old, withIntermediateDirectories: true)
+        try Data("old".utf8).write(to: old.appendingPathComponent("data.json"))
+
+        let current = TimebookStore.dataDirectory(in: support)
+        XCTAssertEqual(current.lastPathComponent, "Wickmeter")
+        XCTAssertEqual(try String(contentsOf: current.appendingPathComponent("data.json"), encoding: .utf8), "old")
+
+        try Data("new".utf8).write(to: current.appendingPathComponent("data.json"))
+        _ = TimebookStore.dataDirectory(in: support)
+        XCTAssertEqual(try String(contentsOf: current.appendingPathComponent("data.json"), encoding: .utf8), "new")
+        XCTAssertTrue(files.fileExists(atPath: old.appendingPathComponent("data.json").path))
+    }
+
     private var clock: DayClock {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Asia/Dhaka")!

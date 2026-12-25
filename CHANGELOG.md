@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- **Stintbar is now Wickmeter.** Your data is copied over at the first start; allow notifications and turn on
+  Launch at login again
+- New candle icon, and a candle in the menu bar that burns down as the day is used
+
 ## 0.2.0
 
 - New design with Today, Stats and Settings tabs, and a day timeline

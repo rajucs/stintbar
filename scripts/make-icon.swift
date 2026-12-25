@@ -17,30 +17,51 @@ func draw(_ pixels: Int) -> Data {
         starting: NSColor(srgbRed: 0.17, green: 0.19, blue: 0.29, alpha: 1),
         ending: NSColor(srgbRed: 0.07, green: 0.08, blue: 0.13, alpha: 1))!.draw(in: tile, angle: -90)
 
-    let center = NSPoint(x: 512, y: 512)
-    func arc(_ from: CGFloat, _ to: CGFloat, _ color: NSColor) {
-        let path = NSBezierPath()
-        path.appendArc(withCenter: center, radius: 250, startAngle: from, endAngle: to, clockwise: true)
-        path.lineWidth = 92
-        path.lineCapStyle = .round
-        color.setStroke()
-        path.stroke()
+    func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> NSColor {
+        NSColor(srgbRed: r, green: g, blue: b, alpha: a)
     }
-    arc(90, -270, NSColor(white: 1, alpha: 0.12))
-    let green = NSColor(srgbRed: 0.24, green: 0.85, blue: 0.47, alpha: 1)
-    arc(90, -180, green)  // three quarters of the day used
+    func flame(bottom: CGFloat, top: CGFloat, width: CGFloat) -> NSBezierPath {
+        let h = top - bottom
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: 512, y: top))
+        path.curve(to: NSPoint(x: 512, y: bottom), controlPoint1: NSPoint(x: 512 + width * 0.9, y: bottom + h * 0.48),
+                   controlPoint2: NSPoint(x: 512 + width * 0.62, y: bottom))
+        path.curve(to: NSPoint(x: 512, y: top), controlPoint1: NSPoint(x: 512 - width * 0.62, y: bottom),
+                   controlPoint2: NSPoint(x: 512 - width * 0.9, y: bottom + h * 0.48))
+        path.close()
+        return path
+    }
 
-    // The "stint": a play mark, nudged right so it looks centred.
-    let play = NSBezierPath()
-    play.move(to: NSPoint(x: 458, y: 606))
-    play.line(to: NSPoint(x: 618, y: 512))
-    play.line(to: NSPoint(x: 458, y: 418))
-    play.close()
-    play.lineJoinStyle = .round
-    play.lineWidth = 44
-    NSColor.white.set()
-    play.fill()
-    play.stroke()
+    // Glow around the flame.
+    NSGradient(starting: color(1, 0.66, 0.22, 0.42), ending: color(1, 0.66, 0.22, 0))!
+        .draw(in: NSBezierPath(ovalIn: NSRect(x: 232, y: 420, width: 560, height: 500)), relativeCenterPosition: .zero)
+
+    // Where the candle stood at the start of the day.
+    let ghost = NSBezierPath(roundedRect: NSRect(x: 397, y: 190, width: 230, height: 440), xRadius: 34, yRadius: 34)
+    ghost.lineWidth = 8
+    ghost.setLineDash([22, 22], count: 2, phase: 0)
+    color(1, 1, 1, 0.22).setStroke()
+    ghost.stroke()
+
+    // The wax that is left.
+    let wax = NSBezierPath(roundedRect: NSRect(x: 397, y: 190, width: 230, height: 306), xRadius: 34, yRadius: 34)
+    NSGradient(starting: color(0.99, 0.95, 0.85), ending: color(0.90, 0.81, 0.63))!.draw(in: wax, angle: 0)
+    color(0.99, 0.95, 0.85).setFill()
+    NSBezierPath(roundedRect: NSRect(x: 421, y: 392, width: 44, height: 90), xRadius: 22, yRadius: 22).fill()  // a drip
+
+    // The meter: hour marks beside the candle.
+    color(1, 1, 1, 0.55).setFill()
+    for (index, y) in [230, 330, 430, 530, 630].enumerated() {
+        let width: CGFloat = index % 2 == 0 ? 76 : 48
+        NSBezierPath(roundedRect: NSRect(x: 678, y: CGFloat(y) - 10, width: width, height: 20), xRadius: 10, yRadius: 10).fill()
+    }
+
+    color(0.30, 0.22, 0.18).setFill()
+    NSBezierPath(roundedRect: NSRect(x: 501, y: 482, width: 22, height: 70), xRadius: 11, yRadius: 11).fill()  // wick
+    NSGradient(starting: color(1, 0.45, 0.12), ending: color(1, 0.78, 0.22))!
+        .draw(in: flame(bottom: 530, top: 812, width: 150), angle: 90)
+    color(1, 0.95, 0.70).setFill()
+    flame(bottom: 548, top: 684, width: 72).fill()
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!

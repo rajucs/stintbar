@@ -1,5 +1,5 @@
 import XCTest
-@testable import StintbarCore
+@testable import WickmeterCore
 
 /// Same cases as `Text` in test_timebox.py.
 final class TimeTextTests: XCTestCase {

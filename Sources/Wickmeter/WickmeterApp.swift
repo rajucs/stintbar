@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct StintbarApp: App {
+struct WickmeterApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {

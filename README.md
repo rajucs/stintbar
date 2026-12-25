@@ -1,20 +1,23 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Stintbar icon"></p>
+<p align="center"><img src="docs/icon.png" width="128" alt="Wickmeter icon"></p>
 
-<h1 align="center">Stintbar</h1>
+<h1 align="center">Wickmeter</h1>
 
-<p align="center"><b>Your daily time budget, always on screen.</b><br>
-A small, private macOS menu-bar app that counts down the hours you gave yourself.</p>
+<p align="center"><b>Watch your day burn down, not slip away.</b><br>
+Your daily time budget as a candle in the macOS menu bar. Small, private, free.</p>
 
 <p align="center">
-  <a href="https://github.com/rajucs/stintbar/releases"><b>Download for macOS</b></a>
+  <a href="https://github.com/rajucs/wickmeter/releases"><b>Download for macOS</b></a>
   · macOS 13 or later · Apple silicon and Intel · Free and open source
 </p>
 
 <p align="center"><img src="docs/menubar.png" width="330" alt="The menu bar item: green, amber and red"></p>
 
 It is easy to lose track of a day: a client has four hours, you meant to study for two, an AI coding session
-keeps going. A time tracker you have to open does not help. Stintbar keeps the number in the menu bar, so you
+keeps going. A time tracker you have to open does not help. Wickmeter keeps the number in the menu bar, so you
 see it without looking for it.
+
+Why the name: before clocks, people told time with a candle. You could see how much was left. Wickmeter does the
+same with your day: the candle in the menu bar gets shorter as you work, and goes out when your time is up.
 
 <p align="center">
   <img src="docs/popover.png" width="300" alt="Today: countdown, timer, timeline and projects">
@@ -37,11 +40,14 @@ see it without looking for it.
 
 ## Install
 
-1. Download `Stintbar-<version>.zip` from [Releases](https://github.com/rajucs/stintbar/releases).
-2. Unzip it and drag **Stintbar.app** into your **Applications** folder.
-3. Open it. Later you can also open it with Spotlight: press **⌘ Space** and type **Stintbar**.
+1. Download `Wickmeter-<version>.zip` from [Releases](https://github.com/rajucs/wickmeter/releases).
+2. Unzip it and drag **Wickmeter.app** into your **Applications** folder.
+3. Open it. Later you can also open it with Spotlight: press **⌘ Space** and type **Wickmeter**.
 
-To update, quit Stintbar, then replace the app in Applications with the new one. Your data is kept.
+To update, quit Wickmeter, then replace the app in Applications with the new one. Your data is kept.
+
+**Coming from Stintbar** (the earlier name of this app)? Quit Stintbar, open Wickmeter once and your data is
+copied over. Then delete Stintbar.app, allow notifications again and tick **Launch at login** again.
 
 ### The first time macOS will block it
 
@@ -49,11 +55,11 @@ This early version is not notarized by Apple, so macOS says it cannot verify the
 
 - **macOS 15 and later:** click **Done** on the warning, open **System Settings › Privacy & Security**,
   scroll down and click **Open Anyway**.
-- **macOS 13 and 14:** right-click (or Control-click) Stintbar in Applications, choose **Open**, then **Open**.
+- **macOS 13 and 14:** right-click (or Control-click) Wickmeter in Applications, choose **Open**, then **Open**.
 
 If you prefer not to run an app that is not notarized, [build it yourself](#build-from-source).
 
-Stintbar has no Dock icon or window. **Look for `⏱ 4:00` at the right of the menu bar.**
+Wickmeter has no Dock icon or window. **Look for a candle and `4:00` at the right of the menu bar.**
 
 ## First five minutes
 
@@ -91,7 +97,7 @@ One timer runs at a time.
 | Reminder sound, Time is up sound | Default, none, or a macOS system sound. Default follows Focus modes; a named sound plays even during Do Not Disturb. |
 | New day starts at | For night owls: work before this hour belongs to the day before. |
 | Theme | System, light or dark. |
-| Launch at login | Start Stintbar with your Mac. Move the app to Applications first. |
+| Launch at login | Start Wickmeter with your Mac. Move the app to Applications first. |
 | Claude Code | Count Claude Code sessions automatically. Off by default. |
 | Only projects containing… | Count only project folders in `~/.claude/projects` whose name contains this text. Press Return to apply. |
 
@@ -103,16 +109,16 @@ One timer runs at a time.
   block that is still active counts up to now. These blocks are listed as **Auto**.
 - **Both at once:** overlapping time is counted only once.
 - Work on two projects at once counts in each project, but only once in the day's total.
-- Claude Code deletes old logs. Stintbar keeps each day's totals (not the logs) on your Mac.
+- Claude Code deletes old logs. Wickmeter keeps each day's totals (not the logs) on your Mac.
 
 ## Privacy
 
 - No account, no network connections, no analytics.
-- Your data stays in `~/Library/Application Support/Stintbar/` (`data.json`, `settings.json` and `history.json`).
+- Your data stays in `~/Library/Application Support/Wickmeter/` (`data.json`, `settings.json` and `history.json`).
 - Claude Code tracking is off until you turn it on. It takes **only the timestamps** from the session logs; the
   conversation text is never kept, shown or sent anywhere.
   The code that does this is one short file:
-  [ClaudeCodeLogs.swift](Sources/StintbarCore/ClaudeCodeLogs.swift).
+  [ClaudeCodeLogs.swift](Sources/WickmeterCore/ClaudeCodeLogs.swift).
 
 ## Troubleshooting
 
@@ -130,18 +136,18 @@ You may have to allow it in **System Settings › General › Login Items**.
 
 ## Update or uninstall
 
-**Update:** quit Stintbar and replace the app with the new one. Your data is kept.
+**Update:** quit Wickmeter and replace the app with the new one. Your data is kept.
 
-**Uninstall:** untick **Launch at login**, press **Quit Stintbar**, delete the app, and delete
-`~/Library/Application Support/Stintbar/` if you also want to remove your data.
+**Uninstall:** untick **Launch at login**, press **Quit Wickmeter**, delete the app, and delete
+`~/Library/Application Support/Wickmeter/` if you also want to remove your data.
 
 ## Build from source
 
 Needs Xcode. No third-party packages.
 
 ```
-git clone https://github.com/rajucs/stintbar
-cd stintbar
+git clone https://github.com/rajucs/wickmeter
+cd wickmeter
 sh scripts/build-app.sh install   # builds and copies to /Applications
 swift test                        # tests
 sh scripts/release.sh             # universal zip in build/, publishes nothing
@@ -151,7 +157,7 @@ sh scripts/release.sh             # universal zip in build/, publishes nothing
 
 ## Feedback
 
-Found a bug or missing something? [Open an issue](https://github.com/rajucs/stintbar/issues).
+Found a bug or missing something? [Open an issue](https://github.com/rajucs/wickmeter/issues).
 
 ## License
 

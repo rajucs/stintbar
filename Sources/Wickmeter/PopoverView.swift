@@ -47,7 +47,7 @@ struct PopoverView: View {
             }
             HStack {
                 Spacer()
-                Button("Quit Stintbar") {
+                Button("Quit Wickmeter") {
                     model.save()
                     NSApplication.shared.terminate(nil)
                 }
