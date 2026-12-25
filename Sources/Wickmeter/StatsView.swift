@@ -63,11 +63,11 @@ struct StatsView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 24)
                         .background(
-                            minutes > 0 ? Color.green.opacity(0.2 + 0.7 * min(1, minutes / limit))
+                            minutes > 0 ? Color(nsColor: Style.low).opacity(0.2 + 0.7 * min(1, minutes / limit))
                                         : Color.primary.opacity(0.06),
-                            in: RoundedRectangle(cornerRadius: 5))
-                        .overlay(RoundedRectangle(cornerRadius: 5)
-                            .strokeBorder(Color.red, lineWidth: minutes > limit ? 1.5 : 0))
+                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(Color(nsColor: Style.over), lineWidth: minutes > limit ? 1.5 : 0))
                         .help("\(key): \(TimeText.duration(minutes: minutes))")
                 }
             }
@@ -77,9 +77,10 @@ struct StatsView: View {
     private var weekChart: some View {
         Chart(model.week, id: \.day) { entry in
             BarMark(x: .value("Day", entry.day, unit: .day), y: .value("Hours", entry.hours))
-                .cornerRadius(3)
+                .foregroundStyle(Style.flameGradient)
+                .cornerRadius(5)
             RuleMark(y: .value("Limit", Double(model.config.limitMinutes) / 60))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.primary.opacity(0.4))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4]))
         }
         .chartXAxis {

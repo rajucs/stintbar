@@ -12,7 +12,7 @@ struct TodayView: View {
             header
             Card {
                 TextField("What are you working on? e.g. Client A: homepage", text: $model.label)
-                    .textFieldStyle(.roundedBorder)
+                    .softField()
                 controls
                 addTime
             }
@@ -31,19 +31,21 @@ struct TodayView: View {
         let color = Color(nsColor: MenuBarImage.color(level))
         return HStack(spacing: 16) {
             ZStack {
-                Circle().stroke(Color.primary.opacity(0.1), lineWidth: 10)
+                Circle().stroke(Color.primary.opacity(0.08), lineWidth: 11)
                 Circle()
                     .trim(from: 0, to: min(1, model.used / Double(model.config.limitMinutes)))
                     .stroke(AngularGradient(colors: [color.opacity(0.55), color], center: .center),
-                            style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                            style: StrokeStyle(lineWidth: 11, lineCap: .round))
                     .rotationEffect(.degrees(-90))
+                    .shadow(color: color.opacity(0.5), radius: 5)
+                    .animation(.easeInOut(duration: 0.6), value: model.used)
                 VStack(spacing: 0) {
-                    Text(model.countdown.text).font(.system(size: 24, weight: .semibold, design: .rounded))
+                    Text(model.countdown.text).font(.system(size: 26, weight: .bold, design: .rounded))
                         .monospacedDigit()
                     Text(level == .over ? "over" : "left").font(.caption2).foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 96, height: 96)
+            .frame(width: 104, height: 104)
             VStack(alignment: .leading, spacing: 4) {
                 Text(TimeText.duration(minutes: model.used))
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
@@ -57,8 +59,8 @@ struct TodayView: View {
 
     private var status: (text: String, icon: String, color: Color) {
         switch model.book.state {
-        case .running: ("Running", "record.circle", .green)
-        case .paused: ("Paused", "pause.circle", .orange)
+        case .running: ("Running", "record.circle", Color(nsColor: Style.fresh))
+        case .paused: ("Paused", "pause.circle", .secondary)
         case .stopped: ("Timer stopped", "stop.circle", .secondary)
         }
     }
@@ -69,11 +71,12 @@ struct TodayView: View {
                 Button { model.pause() } label: { Label("Pause", systemImage: "pause.fill").frame(maxWidth: .infinity) }
             } else {
                 Button { model.start() } label: { Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SoftButtonStyle(prominent: true))
             }
             Button { model.stop() } label: { Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity) }
                 .disabled(model.book.state == .stopped)
         }
+        .buttonStyle(SoftButtonStyle())
         .controlSize(.large)
     }
 
@@ -84,11 +87,12 @@ struct TodayView: View {
             Button("+15") { model.add(minutes: 15) }
             Button("+30") { model.add(minutes: 30) }
             TextField("min", text: $minutesToAdd)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 52)
+                .softField()
+                .frame(width: 56)
                 .onSubmit(addTyped)
             Button("Add", action: addTyped).disabled(typed == nil)
         }
+        .buttonStyle(SoftButtonStyle())
     }
 
     /// Negative numbers correct a mistake.
@@ -123,7 +127,7 @@ struct TodayView: View {
                             .help("\(block.project): \(time(block.start))–\(time(block.end))")
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .clipShape(Capsule())
             }
             .frame(height: 14)
             HStack {
@@ -178,7 +182,7 @@ struct TodayView: View {
                         value: budget.map { "\(TimeText.duration(minutes: minutes)) / \(TimeText.duration(minutes: Double($0.minutes)))" }
                             ?? TimeText.duration(minutes: minutes),
                         fraction: minutes / Double(budget?.minutes ?? Int(biggest.rounded(.up))),
-                        color: budget.map { minutes >= Double($0.minutes) ? .red : Style.color(name) })
+                        color: budget.map { minutes >= Double($0.minutes) ? Color(nsColor: Style.over) : Style.color(name) })
                     budgetMenu(budget?.name ?? name)
                 }
             }

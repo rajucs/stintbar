@@ -3,21 +3,21 @@
 <h1 align="center">Wickmeter</h1>
 
 <p align="center"><b>Watch your day burn down, not slip away.</b><br>
-Your daily time budget as a candle in the macOS menu bar. Small, private, free.</p>
+Your daily time budget as a burning ring in the macOS menu bar. Small, private, free.</p>
 
 <p align="center">
   <a href="https://github.com/rajucs/wickmeter/releases"><b>Download for macOS</b></a>
   · macOS 13 or later · Apple silicon and Intel · Free and open source
 </p>
 
-<p align="center"><img src="docs/menubar.png" width="330" alt="The menu bar item: green, amber and red"></p>
+<p align="center"><img src="docs/menubar.png" width="330" alt="The menu bar item: yellow, orange and red"></p>
 
 It is easy to lose track of a day: a client has four hours, you meant to study for two, an AI coding session
 keeps going. A time tracker you have to open does not help. Wickmeter keeps the number in the menu bar, so you
 see it without looking for it.
 
 Why the name: before clocks, people told time with a candle. You could see how much was left. Wickmeter does the
-same with your day: the candle in the menu bar gets shorter as you work, and goes out when your time is up.
+same with your day: the ring in the menu bar burns away as you work, and its flame goes out when your time is up.
 
 <p align="center">
   <img src="docs/popover.png" width="300" alt="Today: countdown, timer, timeline and projects">
@@ -26,7 +26,7 @@ same with your day: the candle in the menu bar gets shorter as you work, and goe
 
 ## What you get
 
-- **A live countdown**: green, amber in the last 30 minutes, red past the limit.
+- **A live countdown**: yellow, orange in the last 30 minutes, red past the limit.
 - **A simple timer**: Start, Pause, Stop and a label for what you are working on.
 - **Honest numbers**: it pauses itself after 30 minutes without keyboard or mouse, and sleep is not counted.
 - **Reminders** before and after the limit, so overtime does not happen by accident.
@@ -47,7 +47,7 @@ same with your day: the candle in the menu bar gets shorter as you work, and goe
 To update, quit Wickmeter, then replace the app in Applications with the new one. Your data is kept.
 
 **Coming from Stintbar** (the earlier name of this app)? Quit Stintbar, open Wickmeter once and your data is
-copied over. Then delete Stintbar.app, allow notifications again and tick **Launch at login** again.
+copied over. Then delete Stintbar.app, allow notifications again and turn on **Launch at login** again.
 
 ### The first time macOS will block it
 
@@ -59,15 +59,15 @@ This early version is not notarized by Apple, so macOS says it cannot verify the
 
 If you prefer not to run an app that is not notarized, [build it yourself](#build-from-source).
 
-Wickmeter has no Dock icon or window. **Look for a candle and `4:00` at the right of the menu bar.**
+Wickmeter has no Dock icon or window. **Look for a small flame on a ring and `4:00` at the right of the menu bar.**
 
 ## First five minutes
 
 1. **Allow notifications** when asked. Without them there are no reminders.
 2. Click the countdown, then **Settings**:
    - set your **Daily limit** (default 4 hours);
-   - tick **Launch at login**, so you never forget to start it;
-   - if you use Claude Code, tick **Claude Code** under Automatic tracking.
+   - turn on **Launch at login**, so you never forget to start it;
+   - if you use Claude Code, turn on **Claude Code** under Automatic tracking.
 3. Click **Done**, type a label and press **Start**.
 
 ## Using it
@@ -128,17 +128,17 @@ many icons, macOS may hide some: quit a few other menu-bar apps.
 **No reminders.** Open **Settings › Notification settings…** and allow notifications. A Focus mode such as
 Do Not Disturb also hides them.
 
-**Claude Code time is zero.** Check that the box is ticked, and clear the project filter to see whether it
+**Claude Code time is zero.** Check that **Claude Code** is on, and clear the project filter to see whether it
 excludes everything. New activity shows within half a minute.
 
-**Launch at login does not stick.** Move the app to Applications, open it from there and tick the box again.
+**Launch at login does not stick.** Move the app to Applications, open it from there and turn it on again.
 You may have to allow it in **System Settings › General › Login Items**.
 
 ## Update or uninstall
 
 **Update:** quit Wickmeter and replace the app with the new one. Your data is kept.
 
-**Uninstall:** untick **Launch at login**, press **Quit Wickmeter**, delete the app, and delete
+**Uninstall:** turn off **Launch at login**, press **Quit Wickmeter**, delete the app, and delete
 `~/Library/Application Support/Wickmeter/` if you also want to remove your data.
 
 ## Build from source

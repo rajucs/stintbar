@@ -5,7 +5,7 @@
 # Environment: ARCHS="arm64 x86_64" for a universal build, SIGN_ID="Developer ID Application: …" to sign for release.
 set -eu
 cd "$(dirname "$0")/.."
-version=0.3.0
+version=0.3.1
 
 flags=""
 for arch in ${ARCHS:-}; do flags="$flags --arch $arch"; done
@@ -27,7 +27,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
-    <key>CFBundleVersion</key><string>3</string>
+    <key>CFBundleVersion</key><string>4</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
 </dict>
